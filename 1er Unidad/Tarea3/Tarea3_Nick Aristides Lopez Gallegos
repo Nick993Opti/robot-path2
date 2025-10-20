@@ -1,0 +1,191 @@
+#Librerias paara los ejercicios 5 y 6
+using Plots # Para la visualización (heatmap)
+using Random # Para generar números aleatorios (ruido)
+using Statistics # Para usar la función mean (promedio)
+
+#############################################Ejercicio 1############################################
+
+function gserie(x::Real, n::Int)::Float64
+    suma = 0.0
+    for k in 0:n
+        suma += x^k
+    end
+    return suma
+end
+println(gserie(2,5))
+
+#############################################Ejercicio 2############################################
+
+function traslape(a::Float64, b::Float64, c::Float64, d::Float64)::Bool
+    # Asegurar que los intervalos estén ordenados
+    if a > b
+        a, b = b, a
+    end
+    if c > d
+        c, d = d, c
+    end
+
+    # Verificar traslape
+    return max(a, c) <= min(b, d)
+end
+
+# Ejemplos de uso
+println(traslape(1.0, 5.0, 4.0, 8.0))   # true  -> se traslapan
+println(traslape(1.0, 3.0, 4.0, 6.0))   # false -> no se traslapan
+println(traslape(2.0, 6.0, 6.0, 10.0))  # true  -> tocan en el punto 6
+
+#############################################Ejercicio 3############################################
+
+function siete(a::Int, b::Int)
+    # Validar que a <= b
+    if a > b
+        a, b = b, a
+    end
+
+    numeros = Int[]  # Arreglo para guardar los números encontrados
+
+    for n in a:b
+        if n % 7 == 0 || occursin('7', string(n))
+            push!(numeros, n)  # Agregar el número al arreglo
+        end
+    end
+
+    println("Números que son múltiplos de 7 o contienen el dígito 7:")
+    println(numeros)
+    println("Total encontrados: $(length(numeros))")
+end
+
+# Ejemplo de uso
+siete(1, 100)
+siete(150, 650)
+
+#############################################Ejercicio 4############################################
+
+function min_max_normalize(X::Vector{<:Real})::Vector{Float64}
+
+    min_X = minimum(X)
+    max_X = maximum(X)
+
+    #Verificar si el rango (max - min) es cero
+    range_X = max_X - min_X
+
+    if range_X == 0
+        return zeros(length(X))
+    end
+
+    #Aplicar la fórmula de normalización elemento a elemento.
+    X_normalized = (X .- min_X) ./ range_X
+
+    return X_normalized
+end
+
+# --- Ejemplo de Uso ---
+
+# Prueba 1
+#R = [10.0, 20.0, 5.0, 15.0, 25.0, 30.0, 0.0, 40.0, 35.0, 50.0, 45.0]
+#E = [100, 50, 200, 150, 300, 250, 400, 350, 450, 500]
+
+# Prueba 2
+R = [10.0, 20.0, 5.0, 15.0, 25.0, 30.0, 0.0, 40.0, 35.0, 50.0, 45.0,45.0, 50.0, 55.0, 60.0,70.0,80.0,90.0,100.0]
+E = [100, 50, 200, 150, 300, 250, 400, 350, 450, 500,550,600,650,700,750,800,850,900,950,1000]
+
+# Normalizar la lista R
+R_normalized = min_max_normalize(R)
+
+# Normalizar la lista E
+E_normalized = min_max_normalize(E)
+
+# Mostrar los resultados
+println("Vector R original: ", R)
+println("Vector R normalizado (R'): ", R_normalized)
+println("\nVector E original: ", E)
+println("Vector E normalizado (E'): ", E_normalized)
+
+#############################################Ejercicio 5############################################
+
+# Definición del arreglo A (9 elementos).
+A = [1, 0, 1, 1, 0, 0, 1, 0, 1] 
+
+# Mostrar el arreglo original.
+println("Arreglo unidimensional (A): ", A)
+M = reshape(A, 3, 3)
+
+# Mostrar la matriz resultante.
+println("Matriz bidimensional (M):")
+display(M)
+
+# Generación del gráfico de calor (heatmap).
+p = heatmap(M, c=:greys, axis=false, legend=false, aspect_ratio=:equal, title="Imagen Binaria (3x3)")
+display(p)
+
+# --- Pruebas con diferentes dimensiones y patrones ---
+
+# Ejemplo de un patrón diferente (e.g., una línea diagonal)
+#A_diag = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+#M_diag = reshape(A_diag, 3, 3)
+
+#p_diag = heatmap(M_diag, c=:greys, axis=false, legend=false, aspect_ratio=:equal, title="Patrón Diagonal (3x3)")
+#display(p_diag)
+
+#Ejemplo con una dimensión diferente (e.g., 2x4 = 8 elementos)
+#A_rect = [1, 1, 1, 1, 0, 0, 0, 0]
+#M_rect = reshape(A_rect, 2, 4) # 2 filas, 4 columnas
+
+#p_rect = heatmap(M_rect, c=:greys, axis=false, legend=false, aspect_ratio=:equal, title="Patrón Rectangular (2x4)")
+#display(p_rect)
+
+#############################################Ejercicio 6############################################
+
+# --- (a) Parte de una matriz binaria M y agrégale ruido aleatorio ---
+
+# Definición de la matriz binaria M (base del Ejercicio 5).
+A = [1, 1, 1, 1, 1,
+     1, 0, 0, 0, 1,
+     1, 0, 1, 0, 1,
+     1, 0, 0, 0, 1,
+     1, 1, 1, 1, 1]
+M = reshape(A, 5, 5)
+
+# Generación del ruido.
+M_ruido = M .+ rand([-1, 0, 1], size(M))
+
+# Asegurar que los valores queden entre 0 y 1.
+M_ruido = clamp.(M_ruido, 0, 1)
+println("Matriz Original (M):")
+display(M)
+println("\nMatriz con Ruido (M_ruido):")
+display(M_ruido)
+
+# --- (b) Aplica un filtro de suavizado (promedio de vecinos) ---
+
+# Inicializar la matriz filtrada.
+M_filtrado = zeros(size(M))
+
+# Definir las dimensiones de la matriz.
+R, C = size(M) # R = filas, C = columnas
+
+# Aplicar el filtro de promedio 3x3.
+for i in 2:R-1 # Iterar sobre las filas (i)
+    for j in 2:C-1 # Iterar sobre las columnas (j)
+        vecindad = M_ruido[i-1:i+1, j-1:j+1]  # Extraer la vecindad 3x3 centrada en (i, j).
+        M_filtrado[i, j] = round(mean(vecindad)) # Calcular el promedio de los 9 valores de la vecindad.
+    end
+end
+
+println("\nMatriz Filtrada (M_filtrado):")
+display(M_filtrado)
+
+# --- (c) Visualiza los resultados ---
+
+# Función auxiliar para generar un heatmap.
+function plot_image(M, title_str)
+    return heatmap(M, c=:greys, axis=false, legend=false, aspect_ratio=:equal, title=title_str)
+end
+
+# Generar los tres gráficos.
+p1 = plot_image(M, "Original (Limpia)")
+p2 = plot_image(M_ruido, "Con Ruido")
+p3 = plot_image(M_filtrado, "Filtrada (Promedio 3x3)")
+
+# Combinar los gráficos en una sola figura para compararlos.
+plot(p1, p2, p3, layout = (1, 3), size=(900, 300))
